@@ -86,3 +86,57 @@ class MacroCropYieldRequest(BaseModel):
 
 class MacroCropYieldResponse(BaseModel):
     predicted_yield_t_ha: float
+
+
+class FarmerRegisterRequest(BaseModel):
+    full_name: str = Field(..., min_length=2, max_length=100)
+    phone: str = Field(..., pattern=r"^\d{10}$", description="10-digit mobile number")
+    state: str = Field(..., min_length=2, max_length=80)
+    district: str = Field(..., min_length=2, max_length=80)
+    land_area_ha: float | None = Field(default=None, ge=0.0)
+
+
+class FarmerLoginOTPRequest(BaseModel):
+    phone: str = Field(..., pattern=r"^\d{10}$", description="10-digit registered mobile number")
+
+
+class OTPRequestResponse(BaseModel):
+    message: str
+    phone: str
+    expires_in_minutes: int
+    demo_otp: str | None = None
+
+
+class OTPVerifyRequest(BaseModel):
+    phone: str = Field(..., pattern=r"^\d{10}$")
+    otp: str = Field(..., pattern=r"^\d{6}$", description="6-digit OTP code")
+
+
+class FarmerProfile(BaseModel):
+    id: int
+    full_name: str
+    phone: str
+    state: str
+    district: str
+    land_area_ha: float | None = None
+    is_verified: bool
+    created_at: str
+
+
+class OTPVerifyResponse(BaseModel):
+    message: str
+    farmer: FarmerProfile
+
+
+class PredictionRecord(BaseModel):
+    id: int
+    farmer_id: int
+    prediction_type: str
+    input_data: dict
+    output_data: dict
+    created_at: str
+
+
+class FarmerHistoryResponse(BaseModel):
+    farmer: FarmerProfile
+    history: list[PredictionRecord]
